@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" path="res://features/clone_player/clone_player.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://addons/ngdc_net/round/net_round.tscn" id="4_round"]
 [ext_resource type="PackedScene" path="res://core/camera/follow_camera.tscn" id="5_camera"]
+[ext_resource type="PackedScene" path="res://features/clone_rules/clone_rules.tscn" id="6_rules"]
+[ext_resource type="PackedScene" path="res://features/clone_rules/clone_hud.tscn" id="7_hud"]
 
 [node name="CloneGhost" type="Node2D"]
 
@@ -65,6 +67,11 @@ position = Vector2(1450, 920)
 [node name="NetRound" parent="." instance=ExtResource("4_round")]
 duration = 300.0
 
+[node name="CloneRules" parent="." node_paths=PackedStringArray("spawner", "net_round", "arena") instance=ExtResource("6_rules")]
+spawner = NodePath("../PlayerSpawner")
+net_round = NodePath("../NetRound")
+arena = NodePath("../CloneArena")
+
 [node name="FollowCamera" parent="." instance=ExtResource("5_camera")]
 process_callback = 0
 position = Vector2(960, 640)
@@ -72,25 +79,7 @@ target_group = "local_view"
 use_limits = true
 limit_size = Vector2(1920, 1280)
 
-[node name="HUD" type="CanvasLayer" parent="."]
-
-[node name="Hint" type="Label" parent="HUD"]
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -360.0
-offset_top = -64.0
-offset_right = 360.0
-offset_bottom = -20.0
-grow_horizontal = 2
-grow_vertical = 0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 22
-text = "WASD 移動｜滑鼠移動瞄準（骨架測試中）"
-horizontal_alignment = 1
-vertical_alignment = 1
+[node name="CloneHUD" parent="." node_paths=PackedStringArray("rules") instance=ExtResource("7_hud")]
+rules = NodePath("../CloneRules")
 
 [editable path="PlayerSpawner"]

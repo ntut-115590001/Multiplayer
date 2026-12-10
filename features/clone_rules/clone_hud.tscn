@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/clone_rules/scripts/clone_hud.gd" id="1_hud"]
+[ext_resource type="PackedScene" path="res://core/game_feel/sound_on_signal.tscn" id="2_sound"]
+[ext_resource type="AudioStream" uid="uid://c2svwxr6mgk6e" path="res://core/game_feel/sounds/hurt.wav" id="3_hurt"]
+
+[node name="CloneHUD" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="StatusLabel" type="Label" parent="."]
+unique_name_in_owner = true
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -360.0
+offset_top = 56.0
+offset_right = 360.0
+offset_bottom = 92.0
+grow_horizontal = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HintLabel" type="Label" parent="."]
+unique_name_in_owner = true
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -480.0
+offset_top = -68.0
+offset_right = 480.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HitSound" parent="." instance=ExtResource("2_sound")]
+unique_name_in_owner = true
+sound = ExtResource("3_hurt")
