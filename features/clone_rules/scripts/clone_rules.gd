@@ -242,7 +242,7 @@ func _tick_respawns(delta: float) -> void:
 		_set_role(player, next_role)
 		player.release(safe_pos)
 		_melee_grace[player.peer_id] = melee_grace_after_spawn
-		Net.send("clone_respawn", {"who": player.peer_id, "role": next_role})
+		Net.send("clone_respawn", {"who": player.peer_id, "role": next_role, "at": safe_pos})
 
 	if not ready_ids.is_empty():
 		_refresh_counts()
@@ -285,6 +285,7 @@ func kill_villager(killer_id: int, victim: ClonePlayer, kind: String) -> void:
 		"kind": kind,
 		"new_role": ClonePlayer.ROLE_GHOST,
 		"origin_died": false,
+		"at": victim.global_position,
 	})
 	_refresh_counts()
 	_check_win_conditions()
@@ -320,6 +321,7 @@ func kill_ghost(killer_id: int, victim: ClonePlayer, kind: String) -> void:
 			"kind": kind,
 			"new_role": ClonePlayer.ROLE_DEAD,
 			"origin_died": true,
+			"at": victim.global_position,
 		})
 	elif origin_alive:
 		victim.hold()
@@ -335,6 +337,7 @@ func kill_ghost(killer_id: int, victim: ClonePlayer, kind: String) -> void:
 			"kind": kind,
 			"new_role": ClonePlayer.ROLE_GHOST,
 			"origin_died": false,
+			"at": victim.global_position,
 		})
 	else:
 		_set_role(victim, ClonePlayer.ROLE_DEAD)
@@ -344,6 +347,7 @@ func kill_ghost(killer_id: int, victim: ClonePlayer, kind: String) -> void:
 			"kind": kind,
 			"new_role": ClonePlayer.ROLE_DEAD,
 			"origin_died": false,
+			"at": victim.global_position,
 		})
 
 	_refresh_counts()
@@ -385,7 +389,7 @@ func _pick_safe_spawn_for(next_role: String) -> Vector2:
 			avoid.append(p.global_position)
 	if arena != null:
 		return arena.find_safe_spawn(avoid, 36.0)
-	return Vector2(960.0, 640.0)
+	return Vector2(1120.0, 720.0)
 
 
 func _refresh_counts() -> void:

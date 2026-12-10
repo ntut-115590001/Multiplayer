@@ -21,9 +21,9 @@ position = Vector2(400, 200)
 
 [node name="FollowCamera" parent="." instance=ExtResource("4_camera")]
 process_callback = 0
-position = Vector2(960, 640)
+position = Vector2(1120, 720)
 target_group = "local_view"
 use_limits = true
-limit_size = Vector2(1920, 1280)
+limit_size = Vector2(2240, 1440)
 
 [editable path="PlayerSpawner"]

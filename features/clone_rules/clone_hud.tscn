@@ -2,9 +2,11 @@
 
 [ext_resource type="Script" path="res://features/clone_rules/scripts/clone_hud.gd" id="1_hud"]
 [ext_resource type="PackedScene" path="res://core/game_feel/sound_on_signal.tscn" id="2_sound"]
-[ext_resource type="AudioStream" uid="uid://c2svwxr6mgk6e" path="res://core/game_feel/sounds/hurt.wav" id="3_hurt"]
+[ext_resource type="AudioStream" path="res://core/game_feel/sounds/hurt.wav" id="3_hurt"]
 [ext_resource type="AudioStream" path="res://core/game_feel/sounds/laser.wav" id="4_laser"]
 [ext_resource type="AudioStream" path="res://core/game_feel/sounds/beep.wav" id="5_beep"]
+[ext_resource type="AudioStream" path="res://core/game_feel/sounds/explosion.wav" id="6_explosion"]
+[ext_resource type="AudioStream" path="res://core/game_feel/sounds/pickup.wav" id="7_pickup"]
 
 [node name="CloneHUD" type="CanvasLayer"]
 script = ExtResource("1_hud")
@@ -14,14 +16,34 @@ unique_name_in_owner = true
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -360.0
+offset_left = -380.0
 offset_top = 56.0
-offset_right = 360.0
+offset_right = 380.0
 offset_bottom = 92.0
 grow_horizontal = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RespawnBanner" type="Label" parent="."]
+unique_name_in_owner = true
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -360.0
+offset_top = -100.0
+offset_right = 360.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.45, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 33
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -32,9 +54,9 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -480.0
+offset_left = -500.0
 offset_top = -68.0
-offset_right = 480.0
+offset_right = 500.0
 offset_bottom = -18.0
 grow_horizontal = 2
 grow_vertical = 0
@@ -51,11 +73,21 @@ sound = ExtResource("3_hurt")
 [node name="ShootSound" parent="." instance=ExtResource("2_sound")]
 unique_name_in_owner = true
 sound = ExtResource("4_laser")
-volume_db = -8.0
+volume_db = -9.0
 pitch_random = 0.08
 
 [node name="CancelSound" parent="." instance=ExtResource("2_sound")]
 unique_name_in_owner = true
 sound = ExtResource("5_beep")
-volume_db = -6.0
+volume_db = -5.0
 pitch_random = 0.1
+
+[node name="OriginDiedSound" parent="." instance=ExtResource("2_sound")]
+unique_name_in_owner = true
+sound = ExtResource("6_explosion")
+volume_db = -2.0
+
+[node name="RespawnSound" parent="." instance=ExtResource("2_sound")]
+unique_name_in_owner = true
+sound = ExtResource("7_pickup")
+volume_db = -6.0

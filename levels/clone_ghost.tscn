@@ -28,49 +28,49 @@ test_dummies = 5
 position = Vector2(160, 160)
 
 [node name="Spawn2" parent="PlayerSpawner" index="1"]
-position = Vector2(1760, 160)
+position = Vector2(2080, 160)
 
 [node name="Spawn3" type="Marker2D" parent="PlayerSpawner"]
-position = Vector2(160, 1120)
+position = Vector2(160, 1280)
 
 [node name="Spawn4" type="Marker2D" parent="PlayerSpawner"]
-position = Vector2(1760, 1120)
+position = Vector2(2080, 1280)
 
 [node name="Spawn5" type="Marker2D" parent="PlayerSpawner"]
-position = Vector2(740, 160)
+position = Vector2(860, 160)
 
 [node name="Spawn6" type="Marker2D" parent="PlayerSpawner"]
-position = Vector2(1180, 160)
+position = Vector2(1380, 160)
 
 [node name="Spawn7" type="Marker2D" parent="PlayerSpawner"]
-position = Vector2(740, 1120)
+position = Vector2(860, 1280)
 
 [node name="Spawn8" type="Marker2D" parent="PlayerSpawner"]
-position = Vector2(1180, 1120)
+position = Vector2(1380, 1280)
 
 [node name="Spawn9" type="Marker2D" parent="PlayerSpawner"]
-position = Vector2(160, 640)
+position = Vector2(160, 720)
 
 [node name="Spawn10" type="Marker2D" parent="PlayerSpawner"]
-position = Vector2(1760, 640)
+position = Vector2(2080, 720)
 
 [node name="Spawn11" type="Marker2D" parent="PlayerSpawner"]
-position = Vector2(680, 640)
+position = Vector2(780, 720)
 
 [node name="Spawn12" type="Marker2D" parent="PlayerSpawner"]
-position = Vector2(1240, 640)
+position = Vector2(1460, 720)
 
 [node name="Spawn13" type="Marker2D" parent="PlayerSpawner"]
-position = Vector2(470, 360)
+position = Vector2(540, 380)
 
 [node name="Spawn14" type="Marker2D" parent="PlayerSpawner"]
-position = Vector2(1450, 360)
+position = Vector2(1700, 380)
 
 [node name="Spawn15" type="Marker2D" parent="PlayerSpawner"]
-position = Vector2(470, 920)
+position = Vector2(540, 1060)
 
 [node name="Spawn16" type="Marker2D" parent="PlayerSpawner"]
-position = Vector2(1450, 920)
+position = Vector2(1700, 1060)
 
 [node name="NetRound" parent="." instance=ExtResource("4_round")]
 duration = 300.0
@@ -84,10 +84,10 @@ bullet_scene = ExtResource("9_bullet")
 
 [node name="FollowCamera" parent="." instance=ExtResource("5_camera")]
 process_callback = 0
-position = Vector2(960, 640)
+position = Vector2(1120, 720)
 target_group = "local_view"
 use_limits = true
-limit_size = Vector2(1920, 1280)
+limit_size = Vector2(2240, 1440)
 
 [node name="CloneHUD" parent="." node_paths=PackedStringArray("rules") instance=ExtResource("7_hud")]
 rules = NodePath("../CloneRules")

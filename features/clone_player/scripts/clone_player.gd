@@ -232,7 +232,9 @@ func _draw() -> void:
 
 	# 鬼的外觀標記
 	if is_origin_ghost():
+		var pulse: float = 0.55 + 0.45 * sin(Time.get_ticks_msec() * 0.008)
 		var crimson: Color = Color(1.0, 0.2, 0.3)
+		draw_arc(Vector2.ZERO, radius + 9.0, 0.0, TAU, 32, Color(crimson, 0.35 * pulse), 2.0)
 		draw_arc(Vector2.ZERO, radius + 5.0, 0.0, TAU, 32, crimson, 3.5)
 		for side: float in [-1.0, 1.0]:
 			var base: Vector2 = Vector2(side * radius * 0.5, -radius * 0.78)
@@ -252,15 +254,22 @@ func _draw() -> void:
 
 	# 自己畫面的準星與射擊冷卻條
 	if is_me() and not is_dead_out() and not is_held():
+		var ready_to_shoot: bool = shoot_cd_max > 0.0 and _cd_left <= 0.0
 		if not is_guest() and role != ROLE_GHOST:
 			var mouse_local: Vector2 = to_local(get_global_mouse_position())
-			draw_arc(mouse_local, 9.0, 0.0, TAU, 20, Color(1.0, 1.0, 1.0, 0.75), 1.5)
-			draw_line(mouse_local + Vector2(-13.0, 0.0), mouse_local + Vector2(-5.0, 0.0), Color(1.0, 1.0, 1.0, 0.75), 1.5)
-			draw_line(mouse_local + Vector2(5.0, 0.0), mouse_local + Vector2(13.0, 0.0), Color(1.0, 1.0, 1.0, 0.75), 1.5)
-			draw_line(mouse_local + Vector2(0.0, -13.0), mouse_local + Vector2(0.0, -5.0), Color(1.0, 1.0, 1.0, 0.75), 1.5)
-			draw_line(mouse_local + Vector2(0.0, 5.0), mouse_local + Vector2(0.0, 13.0), Color(1.0, 1.0, 1.0, 0.75), 1.5)
+			var sight_color: Color = Color(0.55, 0.95, 1.0, 0.9) if ready_to_shoot else Color(1.0, 1.0, 1.0, 0.45)
+			if is_origin_ghost():
+				sight_color = Color(1.0, 0.4, 0.45, 0.95) if ready_to_shoot else Color(1.0, 0.7, 0.7, 0.45)
+			var sight_r: float = 9.0 if ready_to_shoot else 7.0
+			draw_arc(mouse_local, sight_r, 0.0, TAU, 20, sight_color, 1.8)
+			draw_line(mouse_local + Vector2(-13.0, 0.0), mouse_local + Vector2(-5.0, 0.0), sight_color, 1.5)
+			draw_line(mouse_local + Vector2(5.0, 0.0), mouse_local + Vector2(13.0, 0.0), sight_color, 1.5)
+			draw_line(mouse_local + Vector2(0.0, -13.0), mouse_local + Vector2(0.0, -5.0), sight_color, 1.5)
+			draw_line(mouse_local + Vector2(0.0, 5.0), mouse_local + Vector2(0.0, 13.0), sight_color, 1.5)
 		if shoot_cd_max > 0.0 and _cd_left > 0.0:
-			var w: float = radius * 2.2
+			var w: float = radius * 2.4
 			var y: float = radius + 8.0
-			draw_rect(Rect2(-w * 0.5, y, w, 4.0), Color(0.0, 0.0, 0.0, 0.55))
-			draw_rect(Rect2(-w * 0.5, y, w * (1.0 - _cd_left / shoot_cd_max), 4.0), Color(0.45, 0.9, 1.0))
+			var ratio: float = clampf(1.0 - _cd_left / shoot_cd_max, 0.0, 1.0)
+			var bar_color: Color = Color(1.0, 0.45, 0.45) if is_origin_ghost() else Color(0.45, 0.95, 1.0)
+			draw_rect(Rect2(-w * 0.5, y, w, 5.0), Color(0.0, 0.0, 0.0, 0.6))
+			draw_rect(Rect2(-w * 0.5, y, w * ratio, 5.0), bar_color)
