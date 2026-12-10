@@ -435,34 +435,27 @@ func _check_win_conditions() -> void:
 func _on_time_up() -> void:
 	if _round_finished:
 		return
+	if alive_villagers <= 0:
+		_finish_round("全部村民都倒下了！鬼方獲勝")
+		return
 	_finish_round("時間到！村民成功守住，村民獲勝")
 
 
 func _finish_round(headline: String) -> void:
 	_round_finished = true
-	net_round.end_round(headline + "\n\n" + _format_leaderboard())
+	Net.send("clone_summary", {
+		"headline": headline,
+		"villager_top": _top_kill_entries(_villager_kills),
+		"ghost_top": _top_kill_entries(_ghost_kills),
+	})
+	net_round.end_round(headline)
 
 
-func _format_leaderboard() -> String:
-	var lines: PackedStringArray = []
-	lines.append("【村民殺鬼榜】")
-	lines.append_array(_top_kill_lines(_villager_kills, "次殺鬼"))
-	lines.append("【鬼方感染榜】")
-	lines.append_array(_top_kill_lines(_ghost_kills, "次抓人"))
-	return "\n".join(lines)
-
-
-func _top_kill_lines(table: Dictionary, unit: String) -> PackedStringArray:
+func _top_kill_entries(table: Dictionary) -> Array[Dictionary]:
 	var entries: Array[Dictionary] = []
 	for id: int in table.keys():
 		var count: int = int(table[id])
 		if count > 0:
-			entries.append({"id": id, "count": count})
+			entries.append({"id": id, "name": Net.player_name(id), "count": count})
 	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["count"]) > int(b["count"]))
-	if entries.is_empty():
-		return PackedStringArray(["　（無人取得擊殺）"])
-	var out: PackedStringArray = []
-	for i: int in mini(entries.size(), 3):
-		var id: int = int(entries[i]["id"])
-		out.append("　%d. %s：%d %s" % [i + 1, Net.player_name(id), int(entries[i]["count"]), unit])
-	return out
+	return entries.slice(0, mini(entries.size(), 5))

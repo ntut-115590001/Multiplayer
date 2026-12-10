@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://addons/ngdc_net/spawn/net_spawner.tscn" id="8_net_spawner"]
 [ext_resource type="PackedScene" path="res://features/bullet/bullet.tscn" id="9_bullet"]
 [ext_resource type="PackedScene" path="res://features/clone_rules/clone_effects.tscn" id="10_fx"]
+[ext_resource type="PackedScene" path="res://features/clone_rules/clone_round_ui.tscn" id="11_round_ui"]
 
 [node name="CloneGhost" type="Node2D"]
 
@@ -74,6 +75,7 @@ position = Vector2(1700, 1060)
 
 [node name="NetRound" parent="." instance=ExtResource("4_round")]
 duration = 300.0
+ui_scene = ExtResource("11_round_ui")
 
 [node name="CloneRules" parent="." node_paths=PackedStringArray("spawner", "net_round", "arena", "bullet_spawner") instance=ExtResource("6_rules")]
 spawner = NodePath("../PlayerSpawner")
