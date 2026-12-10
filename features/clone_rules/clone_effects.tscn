@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/clone_rules/scripts/clone_effects.gd" id="1_fx"]
+
+[node name="CloneEffects" type="Node2D"]
+z_index = 5
+script = ExtResource("1_fx")

@@ -7,10 +7,18 @@
 [ext_resource type="PackedScene" path="res://core/camera/follow_camera.tscn" id="5_camera"]
 [ext_resource type="PackedScene" path="res://features/clone_rules/clone_rules.tscn" id="6_rules"]
 [ext_resource type="PackedScene" path="res://features/clone_rules/clone_hud.tscn" id="7_hud"]
+[ext_resource type="PackedScene" path="res://addons/ngdc_net/spawn/net_spawner.tscn" id="8_net_spawner"]
+[ext_resource type="PackedScene" path="res://features/bullet/bullet.tscn" id="9_bullet"]
+[ext_resource type="PackedScene" path="res://features/clone_rules/clone_effects.tscn" id="10_fx"]
 
 [node name="CloneGhost" type="Node2D"]
 
 [node name="CloneArena" parent="." instance=ExtResource("1_arena")]
+
+[node name="BulletSpawner" parent="." instance=ExtResource("8_net_spawner")]
+scenes = Array[PackedScene]([ExtResource("9_bullet")])
+
+[node name="CloneEffects" parent="." instance=ExtResource("10_fx")]
 
 [node name="PlayerSpawner" parent="." instance=ExtResource("2_spawner")]
 player_scene = ExtResource("3_player")
@@ -67,10 +75,12 @@ position = Vector2(1450, 920)
 [node name="NetRound" parent="." instance=ExtResource("4_round")]
 duration = 300.0
 
-[node name="CloneRules" parent="." node_paths=PackedStringArray("spawner", "net_round", "arena") instance=ExtResource("6_rules")]
+[node name="CloneRules" parent="." node_paths=PackedStringArray("spawner", "net_round", "arena", "bullet_spawner") instance=ExtResource("6_rules")]
 spawner = NodePath("../PlayerSpawner")
 net_round = NodePath("../NetRound")
 arena = NodePath("../CloneArena")
+bullet_spawner = NodePath("../BulletSpawner")
+bullet_scene = ExtResource("9_bullet")
 
 [node name="FollowCamera" parent="." instance=ExtResource("5_camera")]
 process_callback = 0

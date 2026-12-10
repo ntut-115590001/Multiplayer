@@ -27,6 +27,8 @@ extends Node
 @export_range(0.2, 15.0, 0.2, "suffix:秒") var ghost_respawn_cd: float = 3.0
 ## 剛復活／剛變成鬼後的近戰緩衝（秒）
 @export_range(0.0, 3.0, 0.1, "suffix:秒") var melee_grace_after_spawn: float = 0.6
+## 子彈飛行速度（像素／秒，設計為可走位閃躲）
+@export_range(150, 1000, 10, "suffix:px/s") var bullet_speed: float = 400.0
 
 @export_group("接到哪裡")
 ## 玩家出生器
@@ -35,6 +37,10 @@ extends Node
 @export var net_round: NetRound
 ## 場地（挑選安全復活點用）
 @export var arena: CloneArena
+## 子彈生成器（NetSpawner）
+@export var bullet_spawner: NetSpawner
+## 子彈場景
+@export var bullet_scene: PackedScene
 
 ## 初始鬼是否仍存活（主機設定，每台同步）
 var origin_alive: bool = true
@@ -45,6 +51,8 @@ var alive_ghosts: int = 0
 
 var _respawn_queue: Dictionary = {}
 var _melee_grace: Dictionary = {}
+var _shoot_cd: Dictionary = {}
+var _last_shoot_count: Dictionary = {}
 var _villager_kills: Dictionary = {}
 var _ghost_kills: Dictionary = {}
 var _round_finished: bool = false
@@ -82,10 +90,15 @@ func _players() -> Array[ClonePlayer]:
 func _on_round_started() -> void:
 	_respawn_queue.clear()
 	_melee_grace.clear()
+	_shoot_cd.clear()
+	_last_shoot_count.clear()
 	_villager_kills.clear()
 	_ghost_kills.clear()
 	_round_finished = false
 	origin_alive = true
+
+	for node: Node in get_tree().get_nodes_in_group("bullets"):
+		node.queue_free()
 
 	var players: Array[ClonePlayer] = _players()
 	if players.is_empty():
@@ -93,7 +106,10 @@ func _on_round_started() -> void:
 	for p: ClonePlayer in players:
 		_villager_kills[p.peer_id] = 0
 		_ghost_kills[p.peer_id] = 0
+		_last_shoot_count[p.peer_id] = p.shoot_count
+		_shoot_cd[p.peer_id] = 0.0
 		p.respawn_shown = 0
+		p.shoot_seq = 0
 		if p.is_held():
 			p.release(p.global_position)
 	players.shuffle()
@@ -111,8 +127,28 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_tick_grace(delta)
+	_ensure_unassigned_players()
+	_tick_shoot_requests(delta)
 	_tick_respawns(delta)
 	_check_melee_hits()
+
+
+func _ensure_unassigned_players() -> void:
+	var added: bool = false
+	for p: ClonePlayer in _players():
+		if p.role != "" or _respawn_queue.has(p.peer_id):
+			continue
+		if not _villager_kills.has(p.peer_id):
+			_villager_kills[p.peer_id] = 0
+		if not _ghost_kills.has(p.peer_id):
+			_ghost_kills[p.peer_id] = 0
+		_last_shoot_count[p.peer_id] = p.shoot_count
+		_shoot_cd[p.peer_id] = 0.0
+		p.respawn_shown = 0
+		_set_role(p, ClonePlayer.ROLE_VILLAGER)
+		added = true
+	if added:
+		_refresh_counts()
 
 
 func _tick_grace(delta: float) -> void:
@@ -122,6 +158,57 @@ func _tick_grace(delta: float) -> void:
 			_melee_grace.erase(id)
 		else:
 			_melee_grace[id] = left
+
+
+func _tick_shoot_requests(delta: float) -> void:
+	for p: ClonePlayer in _players():
+		var cd: float = maxf(float(_shoot_cd.get(p.peer_id, 0.0)) - delta, 0.0)
+		_shoot_cd[p.peer_id] = cd
+		var prev_count: int = int(_last_shoot_count.get(p.peer_id, 0))
+		if p.shoot_count == prev_count:
+			continue
+		_last_shoot_count[p.peer_id] = p.shoot_count
+		if not p.is_alive_fighter() or p.shoot_cd_max <= 0.0 or cd > 0.0:
+			continue
+		_fire_bullet(p)
+
+
+func _fire_bullet(shooter: ClonePlayer) -> void:
+	if bullet_spawner == null or bullet_scene == null:
+		return
+	_shoot_cd[shooter.peer_id] = shooter.shoot_cd_max
+	shooter.shoot_seq += 1
+	var dir: Vector2 = shooter.aim_dir.normalized() if shooter.aim_dir.length_squared() > 0.01 else Vector2.RIGHT
+	var spawn_pos: Vector2 = shooter.global_position + dir * (shooter.radius + 10.0)
+	var team: String = CloneBullet.TEAM_GHOST if shooter.is_ghost() else CloneBullet.TEAM_VILLAGER
+
+	# 若槍口緊貼牆壁，避免子彈穿過薄牆生在牆另一側
+	var space: PhysicsDirectSpaceState2D = shooter.get_world_2d().direct_space_state
+	if space != null:
+		var query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(shooter.global_position, spawn_pos, 1)
+		var blocked: Dictionary = space.intersect_ray(query)
+		if not blocked.is_empty():
+			Net.send("clone_shoot", {"who": shooter.peer_id, "team": team, "at": blocked["position"]})
+			return
+
+	var bullet: CloneBullet = bullet_spawner.spawn(bullet_scene, spawn_pos) as CloneBullet
+	if bullet != null:
+		bullet.team = team
+		bullet.shooter_id = shooter.peer_id
+		bullet.direction = dir
+		bullet.speed = bullet_speed
+		bullet.rules = self
+	Net.send("clone_shoot", {"who": shooter.peer_id, "team": team, "at": spawn_pos})
+
+
+## 子彈擊中敵方玩家（由主機子彈呼叫）
+func on_bullet_hit(shooter_id: int, team: String, victim: ClonePlayer) -> void:
+	if not Net.is_host() or _round_finished:
+		return
+	if team == CloneBullet.TEAM_VILLAGER and victim.is_ghost():
+		kill_ghost(shooter_id, victim, "bullet")
+	elif team == CloneBullet.TEAM_GHOST and victim.is_villager():
+		kill_villager(shooter_id, victim, "bullet")
 
 
 func _tick_respawns(delta: float) -> void:

@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://features/clone_rules/scripts/clone_hud.gd" id="1_hud"]
 [ext_resource type="PackedScene" path="res://core/game_feel/sound_on_signal.tscn" id="2_sound"]
 [ext_resource type="AudioStream" uid="uid://c2svwxr6mgk6e" path="res://core/game_feel/sounds/hurt.wav" id="3_hurt"]
+[ext_resource type="AudioStream" path="res://core/game_feel/sounds/laser.wav" id="4_laser"]
+[ext_resource type="AudioStream" path="res://core/game_feel/sounds/beep.wav" id="5_beep"]
 
 [node name="CloneHUD" type="CanvasLayer"]
 script = ExtResource("1_hud")
@@ -45,3 +47,15 @@ vertical_alignment = 1
 [node name="HitSound" parent="." instance=ExtResource("2_sound")]
 unique_name_in_owner = true
 sound = ExtResource("3_hurt")
+
+[node name="ShootSound" parent="." instance=ExtResource("2_sound")]
+unique_name_in_owner = true
+sound = ExtResource("4_laser")
+volume_db = -8.0
+pitch_random = 0.08
+
+[node name="CancelSound" parent="." instance=ExtResource("2_sound")]
+unique_name_in_owner = true
+sound = ExtResource("5_beep")
+volume_db = -6.0
+pitch_random = 0.1

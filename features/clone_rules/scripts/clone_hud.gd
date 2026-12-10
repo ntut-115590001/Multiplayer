@@ -8,6 +8,8 @@ extends CanvasLayer
 @onready var _status: Label = %StatusLabel
 @onready var _hint: Label = %HintLabel
 @onready var _hit_sound: SoundOnSignal = %HitSound
+@onready var _shoot_sound: SoundOnSignal = %ShootSound
+@onready var _cancel_sound: SoundOnSignal = %CancelSound
 
 
 func _ready() -> void:
@@ -50,13 +52,14 @@ func _process(_delta: float) -> void:
 func _hint_for(cp: ClonePlayer) -> String:
 	if cp.respawn_shown > 0 or cp.is_held():
 		return "被打中了！%d 秒後以【普通鬼】在安全空地復活..." % maxi(cp.respawn_shown, 1)
+	var shoot_key: String = "右 Ctrl / Enter" if cp.is_guest() else "滑鼠左鍵"
 	match cp.role:
 		ClonePlayer.ROLE_ORIGIN_GHOST:
-			return "你是【初始鬼】！靠近碰觸村民感染對方，左鍵可高冷卻遠程射擊（別被打死！）"
+			return "你是【初始鬼】！靠近碰觸村民感染對方，%s可高冷卻遠程射擊（別被打死！）" % shoot_key
 		ClonePlayer.ROLE_GHOST:
 			return "你是【鬼】！靠近碰觸村民，讓所有人變成鬼"
 		ClonePlayer.ROLE_VILLAGER:
-			return "你是【村民】！WASD 閃躲，滑鼠左鍵瞄準射擊打倒初始鬼"
+			return "你是【村民】！閃躲追擊並按%s射擊打倒初始鬼" % shoot_key
 		ClonePlayer.ROLE_DEAD:
 			return "你已永久陣亡（可自由穿牆觀戰）"
 		_:
@@ -87,3 +90,7 @@ func _on_event(event_name: String, data: Dictionary, _from_id: int) -> void:
 		var who_id: int = int(data.get("who", 0))
 		if Net.is_local(who_id):
 			Net.toast("你已復活加入戰局！")
+	elif event_name == "clone_shoot":
+		_shoot_sound.play()
+	elif event_name == "clone_cancel":
+		_cancel_sound.play()

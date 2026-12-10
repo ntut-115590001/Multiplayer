@@ -123,10 +123,11 @@ func _update_local_aim_and_shoot() -> void:
 		return
 	var wants_shoot: bool = false
 	if is_guest():
-		wants_shoot = input != null and input.action_held
+		wants_shoot = input != null and (input.action_held or input.interact_held)
 	else:
 		wants_shoot = Input.is_action_pressed("mouse_left")
 	if wants_shoot and shoot_cd_max > 0.0 and _cd_left <= 0.0:
+		_cd_left = 0.2
 		shoot_count += 1
 
 
