@@ -4,6 +4,6 @@
 
 [resource]
 script = ExtResource("1_script")
-maps = Array[String](["res://examples/coop/levels/coop.tscn"])
-maps_dir = "res://examples/coop/levels/"
-max_players = 4
+maps = Array[String](["res://levels/clone_ghost.tscn"])
+maps_dir = ""
+max_players = 16

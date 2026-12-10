@@ -4,11 +4,9 @@
 
 [resource]
 script = ExtResource("1_script")
-game_name = "鬼抓人（連線範例）"
-tagline = "區域網路多人遊戲，2～16 人"
+game_name = "複製鬼"
+tagline = "遠程對射 × 近戰感染，5～16 人連線對戰"
 levels = Array[String](["res://addons/ngdc_net/lobby/lobby.tscn"])
-credits = "企劃：（名字）
-程式：（名字）
-美術：（名字）
+credits = "企劃與程式：Leo
 
 起手包：北科遊戲研究社 Godot-GameJam-Tools"

@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://features/arena/arena.tscn" id="1_arena"]
+[ext_resource type="PackedScene" path="res://addons/ngdc_net/player/player_spawner.tscn" id="2_spawner"]
+[ext_resource type="PackedScene" path="res://features/clone_player/clone_player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://core/camera/follow_camera.tscn" id="4_camera"]
+
+[node name="PlayerTest" type="Node2D"]
+
+[node name="CloneArena" parent="." instance=ExtResource("1_arena")]
+
+[node name="PlayerSpawner" parent="." instance=ExtResource("2_spawner")]
+player_scene = ExtResource("3_player")
+test_dummies = 2
+
+[node name="Spawn1" parent="PlayerSpawner" index="0"]
+position = Vector2(200, 200)
+
+[node name="Spawn2" parent="PlayerSpawner" index="1"]
+position = Vector2(400, 200)
+
+[node name="FollowCamera" parent="." instance=ExtResource("4_camera")]
+process_callback = 0
+position = Vector2(960, 640)
+target_group = "local_view"
+use_limits = true
+limit_size = Vector2(1920, 1280)
+
+[editable path="PlayerSpawner"]

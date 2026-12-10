@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://addons/ngdc_net/player/top_down_player.tscn" id="1_base"]
+[ext_resource type="Script" path="res://features/clone_player/scripts/clone_player.gd" id="2_script"]
+
+[node name="ClonePlayer" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+
+[node name="Mover" parent="." index="2"]
+speed = 250.0
+acceleration = 2200.0
+friction = 1800.0

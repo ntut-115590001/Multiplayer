@@ -1,0 +1,96 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://features/arena/arena.tscn" id="1_arena"]
+[ext_resource type="PackedScene" path="res://addons/ngdc_net/player/player_spawner.tscn" id="2_spawner"]
+[ext_resource type="PackedScene" path="res://features/clone_player/clone_player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://addons/ngdc_net/round/net_round.tscn" id="4_round"]
+[ext_resource type="PackedScene" path="res://core/camera/follow_camera.tscn" id="5_camera"]
+
+[node name="CloneGhost" type="Node2D"]
+
+[node name="CloneArena" parent="." instance=ExtResource("1_arena")]
+
+[node name="PlayerSpawner" parent="." instance=ExtResource("2_spawner")]
+player_scene = ExtResource("3_player")
+test_dummies = 5
+
+[node name="Spawn1" parent="PlayerSpawner" index="0"]
+position = Vector2(160, 160)
+
+[node name="Spawn2" parent="PlayerSpawner" index="1"]
+position = Vector2(1760, 160)
+
+[node name="Spawn3" type="Marker2D" parent="PlayerSpawner"]
+position = Vector2(160, 1120)
+
+[node name="Spawn4" type="Marker2D" parent="PlayerSpawner"]
+position = Vector2(1760, 1120)
+
+[node name="Spawn5" type="Marker2D" parent="PlayerSpawner"]
+position = Vector2(740, 160)
+
+[node name="Spawn6" type="Marker2D" parent="PlayerSpawner"]
+position = Vector2(1180, 160)
+
+[node name="Spawn7" type="Marker2D" parent="PlayerSpawner"]
+position = Vector2(740, 1120)
+
+[node name="Spawn8" type="Marker2D" parent="PlayerSpawner"]
+position = Vector2(1180, 1120)
+
+[node name="Spawn9" type="Marker2D" parent="PlayerSpawner"]
+position = Vector2(160, 640)
+
+[node name="Spawn10" type="Marker2D" parent="PlayerSpawner"]
+position = Vector2(1760, 640)
+
+[node name="Spawn11" type="Marker2D" parent="PlayerSpawner"]
+position = Vector2(680, 640)
+
+[node name="Spawn12" type="Marker2D" parent="PlayerSpawner"]
+position = Vector2(1240, 640)
+
+[node name="Spawn13" type="Marker2D" parent="PlayerSpawner"]
+position = Vector2(470, 360)
+
+[node name="Spawn14" type="Marker2D" parent="PlayerSpawner"]
+position = Vector2(1450, 360)
+
+[node name="Spawn15" type="Marker2D" parent="PlayerSpawner"]
+position = Vector2(470, 920)
+
+[node name="Spawn16" type="Marker2D" parent="PlayerSpawner"]
+position = Vector2(1450, 920)
+
+[node name="NetRound" parent="." instance=ExtResource("4_round")]
+duration = 300.0
+
+[node name="FollowCamera" parent="." instance=ExtResource("5_camera")]
+process_callback = 0
+position = Vector2(960, 640)
+target_group = "local_view"
+use_limits = true
+limit_size = Vector2(1920, 1280)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Hint" type="Label" parent="HUD"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -360.0
+offset_top = -64.0
+offset_right = 360.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 22
+text = "WASD 移動｜滑鼠移動瞄準（骨架測試中）"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[editable path="PlayerSpawner"]
